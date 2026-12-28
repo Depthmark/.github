@@ -15,7 +15,7 @@ All Depthmark projects follow consistent standards:
 ### Code
 
 - **Go projects** — Follow standard Go conventions, run `make lint` before submitting
-- **Node.js/TypeScript projects** — Follow the ESLint config in each repo, run `npm run lint`
+- **github-sts-action (JavaScript)** — Run `make validate` before submitting
 - **Helm charts** — Pass `helm lint`, include unit tests, run `helm-docs` for README generation
 
 ### Commits
@@ -37,7 +37,6 @@ This drives automated versioning and changelog generation via Release Please.
 - Include tests for new functionality
 - Update documentation if behavior changes
 - Ensure CI passes before requesting review
-- A person who committed to the PR cannot approve it (enforced by `vcs-pr-peer-review`)
 
 ### Security
 

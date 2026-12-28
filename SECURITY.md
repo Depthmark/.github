@@ -8,10 +8,9 @@ We provide security updates for the latest minor release of each project. Older 
 |---|---|
 | github-sts | Latest release |
 | github-sts-action | Latest release |
-| github-sts-helm | Latest release |
-| vcs-pr-peer-review | Latest release |
-| github-arc-metrics | Latest release |
-| reusable-workflows | `main` branch |
+| repositories-settings | Latest release |
+| ci-check | `main` branch, until its first release |
+| ci-logbook | `main` branch, until its first release |
 
 ## Reporting a Vulnerability
 
@@ -39,8 +38,8 @@ We follow coordinated disclosure. We will work with you on a timeline to publish
 
 The following are in scope:
 - Authentication bypass or token escalation in github-sts
-- Workflow injection or secret exfiltration in reusable-workflows
-- Review check bypass in vcs-pr-peer-review
+- Token exposure in github-sts-action
+- Organization policy bypass in repositories-settings
 - Container escape or privilege escalation in any Helm deployment
 - Dependency vulnerabilities with a viable exploit path
 

@@ -12,7 +12,7 @@ body:
     attributes:
       label: Project
       description: Which Depthmark project is affected?
-      placeholder: "e.g., github-sts, github-sts-action, vcs-pr-peer-review"
+      placeholder: "e.g., github-sts, github-sts-action, repositories-settings"
     validations:
       required: true
 
@@ -55,7 +55,7 @@ body:
         - Kubernetes version:
         - Helm version:
         - GitHub Actions runner OS:
-        - Go/Node.js version:
+        - Go version:
       render: markdown
     validations:
       required: false

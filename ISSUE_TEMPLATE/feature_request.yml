@@ -12,7 +12,7 @@ body:
     attributes:
       label: Project
       description: Which Depthmark project does this relate to?
-      placeholder: "e.g., github-sts, reusable-workflows, or 'new project'"
+      placeholder: "e.g., github-sts, repositories-settings, or 'new project'"
     validations:
       required: true
 
@@ -49,11 +49,9 @@ body:
       options:
         - Authentication / Token management
         - CI/CD pipelines
-        - Code review / PR integrity
-        - Runner infrastructure
+        - Repository settings and rules
         - Supply chain security
         - Observability / Metrics
-        - Templates / Developer experience
         - Documentation
         - Other
     validations:

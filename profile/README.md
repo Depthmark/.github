@@ -1,116 +1,38 @@
 # Depthmark
 
-**Secure your GitHub SDLC toolchain — zero-trust tokens, CI/CD hardening, and review integrity.**
+**Know what’s under every release.**
 
-Organizations running GitHub at scale share the same risks: long-lived PATs scattered across workflows, inconsistent CI/CD pipelines with unpinned actions, no enforcement of review separation-of-duties, and zero visibility into self-hosted runner health. Depthmark is an open-source toolkit that makes security structural — not something bolted on after the fact.
+Depthmark builds open-source services for the rules, checks, access and records behind software delivery on GitHub. Two of its four components are released and two are coming soon.
 
----
+**Full documentation: [depthmark.io](https://depthmark.io/)**, also [in French](https://depthmark.io/fr/).
 
-## Projects
+## How it works together
 
-### Zero-Trust Token Exchange
+[![Diagram of seven steps, with github-sts under every other service. Released: repositories-settings comments setting changes on a pull request and applies them on merge, github-sts-action trades a job’s identity for a one-hour token from github-sts, and services send metrics and logs to your monitoring, with traces from github-sts. Coming soon: github-sts gives each service its own short-lived GitHub token, ci-check reports its result on the pull request, repositories-settings makes that result required to merge, ci-logbook keeps the job logs you select, and the other services send traces.](how-it-connects.svg)](https://depthmark.io/how-it-connects/)
 
-| Project | Description |
-|---|---|
-| **[github-sts](https://github.com/Depthmark/github-sts)** | OIDC-to-GitHub token exchange service — eliminate PATs with short-lived, scoped installation tokens |
-| **[github-sts-action](https://github.com/Depthmark/github-sts-action)** | GitHub Action wrapper — 5 lines of YAML to replace your first PAT |
-| **[github-sts-helm](https://github.com/Depthmark/github-sts-helm)** | Helm chart for deploying github-sts to any Kubernetes cluster |
+- **One place for access.** github-sts is built to give every service, and your own workflows, short-lived GitHub tokens. Workflows can use it today, and the other services come next.
+- **Nothing runs unseen.** Metrics for Prometheus and logs in JSON are part of every service. github-sts also sends [OpenTelemetry traces](https://depthmark.io/github-sts/operations/tracing/), and the others will follow.
 
-### Code Review Integrity
+Solid lines work today, and dashed lines are coming soon. [See what passes between the components](https://depthmark.io/how-it-connects/).
 
-| Project | Description |
-|---|---|
-| **[vcs-pr-peer-review](https://github.com/Depthmark/vcs-pr-peer-review)** | GitHub App enforcing separation of duties — committers cannot approve their own PRs |
+## The four components
 
-### Runner Observability
+| Component | What it does | Includes | Status |
+| --- | --- | --- | --- |
+| **Rules**<br>[repositories-settings](https://github.com/Depthmark/repositories-settings) | Keeps repository settings as code. A pull request shows the exact changes and the merge applies them | [Helm chart](https://depthmark.io/repositories-settings/integrations/helm-chart/)<br>[Checks in your editor](https://depthmark.io/repositories-settings/get-started/validate-in-your-editor/) | Released |
+| **Checks**<br>[ci-check](https://github.com/Depthmark/ci-check) | Will run each check on a pull request in its own sandbox, starting with GitHub Actions workflows | Scans with actionlint, zizmor and poutine | [Coming soon](https://depthmark.io/projects/ci-check/) |
+| **Access**<br>[github-sts](https://github.com/Depthmark/github-sts) | Trades a workload’s identity for a GitHub token limited to one repository and one hour, with at most the permissions its policy allows | [github-sts-action](https://github.com/Depthmark/github-sts-action), for workflows<br>[Helm chart](https://depthmark.io/github-sts/integrations/helm-chart/)<br>[Agent skills](https://depthmark.io/github-sts/integrations/agent-skills/) | Released |
+| **Record**<br>[ci-logbook](https://github.com/Depthmark/ci-logbook) | Will keep job logs as evidence. The preview stores the logs you select | Secret scanning of stored logs | [Coming soon](https://depthmark.io/projects/ci-logbook/) |
 
-| Project | Description |
-|---|---|
-| **[github-arc-metrics](https://github.com/Depthmark/github-arc-metrics)** | Kubernetes controller surfacing ARC runner OOM kills, memory thrashing, and resource usage via GitHub Checks and Prometheus |
+You run the services on your own infrastructure. The released ones are at version 0.x, so read the release notes before you upgrade.
 
-### CI/CD Foundations
+## Get started
 
-| Project | Description |
-|---|---|
-| **[reusable-workflows](https://github.com/Depthmark/reusable-workflows)** | Hardened, composable GitHub Actions workflows for Go, Node.js, Helm, and workflow security scanning |
-| **[template-go](https://github.com/Depthmark/template-go)** | Production-ready Go service template with security, CI/CD, and observability from day zero |
-| **[template-node](https://github.com/Depthmark/template-node)** | Production-ready Node.js/TypeScript service template |
-| **[template-helm](https://github.com/Depthmark/template-helm)** | Helm chart template with OCI publishing, cosign signing, and SLSA attestation |
+- [Manage a repository’s settings](https://depthmark.io/repositories-settings/get-started/) with repositories-settings.
+- [Run github-sts](https://depthmark.io/github-sts/get-started/), then [request a token from a workflow](https://depthmark.io/github-sts/integrations/use-github-action/).
 
----
+## Contribute
 
-## How It Fits Together
+Open an issue in the project’s repository before you write a larger change. Report a vulnerability in private, as the [security policy](https://github.com/Depthmark/.github/blob/main/SECURITY.md) explains.
 
-```
-                        ┌──────────────────┐
-                        │  github-sts      │  OIDC token exchange
-                        │  (Go service)    │  (the foundation)
-                        └────────┬─────────┘
-                                 │
-              ┌──────────────────┼──────────────────┐
-              ▼                  ▼                   ▼
-   ┌──────────────────┐  ┌─────────────┐  ┌────────────────────┐
-   │ github-sts-action│  │github-sts-  │  │ reusable-workflows │
-   │ (Actions wrapper)│  │helm (K8s)   │  │ (CI/CD library)    │
-   └──────────────────┘  └─────────────┘  └────────────────────┘
-                                                     │
-              ┌──────────────────────────────────────┼───────┐
-              ▼                  ▼                            ▼
-   ┌──────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-   │ template-go      │  │ template-node   │  │ template-helm   │
-   │ template-node    │  │                 │  │                 │
-   └──────────────────┘  └─────────────────┘  └─────────────────┘
-
-   ┌────────────────────┐  ┌───────────────────────┐
-   │ vcs-pr-peer-review │  │  github-arc-metrics   │
-   │ (review integrity) │  │  (runner observability)│
-   └────────────────────┘  └───────────────────────┘
-```
-
----
-
-## Security Principles
-
-Every Depthmark project follows these standards:
-
-- **Zero long-lived secrets** — OIDC federation via github-sts, never PATs
-- **Pinned dependencies** — All GitHub Actions referenced by full commit SHA
-- **Minimal containers** — Distroless or Alpine, non-root, static binaries
-- **Signed artifacts** — Cosign image signing and SLSA provenance attestation on every release
-- **Least privilege** — Workflows default to `permissions: {}`, grant only what each job needs
-- **Workflow security scanning** — actionlint, zizmor, and poutine on every PR
-- **Replay protection** — JTI-based token reuse prevention
-- **Observable by default** — Prometheus metrics and structured JSON logging across all services
-
----
-
-## Quick Start
-
-Replace a PAT in any GitHub Actions workflow:
-
-```yaml
-- uses: Depthmark/github-sts-action@v1
-  id: sts
-  with:
-    sts-url: https://sts.your-org.internal
-    scope: your-org/target-repo
-    identity: ci-deploy
-
-- uses: actions/checkout@<sha>
-  with:
-    token: ${{ steps.sts.outputs.token }}
-```
-
-Five lines. No PAT. Token auto-revokes when the job ends.
-
----
-
-## Contributing
-
-We welcome contributions across all projects. Each repository contains its own development setup instructions. Start by opening an issue to discuss your idea, then submit a PR.
-
----
-
-## License
-
-All projects are released under the [MIT License](https://opensource.org/licenses/MIT) unless otherwise noted.
+Depthmark is open source under the MIT licence.
