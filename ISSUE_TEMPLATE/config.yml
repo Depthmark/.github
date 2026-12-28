@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability
+    url: https://github.com/Depthmark/.github/blob/main/SECURITY.md
+    about: Report a security vulnerability via our responsible disclosure process
